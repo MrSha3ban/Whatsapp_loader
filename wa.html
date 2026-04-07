@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whatsapp Bulk Loader</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0a0f18;
+            --bg-panel: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --success: #10b981;
+            --warning: #fbbf24;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --glow: rgba(56, 189, 248, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0a0f18);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 40px;
+        }
+
+        /* --- DASHBOARD PANEL --- */
+        .dashboard {
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            border-left: 5px solid var(--accent);
+            padding-left: 20px;
+        }
+
+        .header-section h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--accent), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .developer-badge {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .developer-badge span {
+            display: block;
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* --- INPUT GRID --- */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--accent);
+            padding: 15px;
+            font-family: inherit;
+            box-sizing: border-box;
+            resize: none;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        textarea:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--glow); }
+
+        .file-upload-box {
+            border: 2px dashed var(--border);
+            padding: 30px 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .file-upload-box:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.05); }
+
+        /* --- BUTTONS --- */
+        .btn-group { display: flex; gap: 15px; margin-top: 20px; }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary { background: var(--accent); color: #0f172a; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px var(--glow); }
+
+        /* --- INSTRUCTION & TERMINAL --- */
+        .instruction-panel {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .terminal {
+            margin-top: 20px;
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--success);
+            border: 1px solid var(--border);
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* --- FOOTER CONTACTS (Professional Simple) --- */
+        .footer-contacts {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .contact-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .contact-link:hover { color: var(--accent); }
+
+        .stats-badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="dashboard">
+        <div class="header-section">
+            <div>
+                <h1>Whatsapp Bulk Loader</h1>
+                <div class="stats-badge">برنامج ارسال رسالة لمجموعة مرة واحدة</div>
+            </div>
+            <div class="developer-badge">
+                CREATED BY
+                <span>Mr.sha3ban</span>
+            </div>
+        </div>
+
+        <div class="config-grid">
+            <div class="card">
+                <label>Communication Payload</label>
+                <textarea id="msgInput" placeholder="Enter official correspondence..."></textarea>
+            </div>
+
+            <div class="card">
+                <label>Excel Data Stream</label>
+                <div class="file-upload-box" onclick="document.getElementById('fileInput').click()">
+                    <span id="fileNameDisplay" style="color: var(--text-secondary);">Drop .xlsx file or Click to Browse</span>
+                    <input type="file" id="fileInput" accept=".xlsx, .xls" style="display: none;" onchange="handleFile(this)">
+                </div>
+                <div id="fileStats" style="margin-top: 15px; font-size: 0.75rem; color: var(--text-secondary);">
+                    Status: <span id="statusText" style="color: var(--warning)">Waiting for stream...</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="generateLogic()">Initialize Automation Bridge</button>
+
+        <div id="instructionPanel" class="instruction-panel">
+            <label style="color: var(--success);">Bridge Active</label>
+            <p style="font-size: 0.9rem; margin-bottom: 20px;">Payload generated. Follow the industrial sequence below:</p>
+            <div style="font-size: 0.85rem; line-height: 1.8; margin-bottom: 20px;">
+                1. <strong>Copy Payload:</strong> Click the button to copy the injector script.<br>
+                2. <strong>Target:</strong> Navigate to WhatsApp Web.<br>
+                3. <strong>Inject:</strong> Press F12, go to Console, Paste, and hit Enter.
+            </div>
+            <button id="copyBtn" class="btn btn-primary" style="background: var(--success); color: white;" onclick="copyAction()">Copy Payload & Launch</button>
+        </div>
+
+        <div class="terminal" id="logger">> SYSTEM_READY</div>
+
+        <div class="footer-contacts">
+           
+          
+            <a href="https://www.linkedin.com/in/mr-sha3ban/" target="_blank" class="contact-link">LINKEDIN</a>
+            <a href="https://wa.me/201066800808" target="_blank" class="contact-link">WHATSAPP</a>
+            <a href="mailto:mr.sha3ban@hotmail.com" target="_blank" class="contact-link">EMAIL</a>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+    let injectorCode = "";
+
+    function handleFile(input) {
+        if(input.files.length > 0) {
+            document.getElementById('fileNameDisplay').innerText = input.files[0].name;
+            document.getElementById('fileNameDisplay').style.color = "var(--accent)";
+            document.getElementById('statusText').innerText = "File Ready";
+            document.getElementById('statusText').style.color = "var(--success)";
+        }
+    }
+
+    function generateLogic() {
+        const file = document.getElementById('fileInput').files[0];
+        const msg = document.getElementById('msgInput').value;
+        const log = document.getElementById('logger');
+
+        if (!file || !msg) {
+            alert("Mandatory Input Missing: Please provide both message and Excel file.");
+            return;
+        }
+
+        log.innerHTML += "<br>> PARSING_DATA_PACKETS...";
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, {type: 'array'});
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1});
+            
+            // CLEANING LOGIC: Egypt Protocol (20)
+            const cleanedNumbers = rows.map(r => {
+                let n = String(r[0]).trim().replace(/[^\d]/g, ''); 
+                if (!n) return null;
+                if (n.length === 10 && n.startsWith('1')) n = '20' + n;
+                else if (n.length === 11 && n.startsWith('01')) n = '2' + n;
+                else if (n.length >= 8) n = '20' + n.slice(-10);
+                return n;
+            }).filter(n => n !== null && n.length >= 12);
+
+            if (cleanedNumbers.length === 0) {
+                log.innerHTML += "<br><span style='color:red'>> ERROR: NO_COMPLIANT_DATA</span>";
+                return;
+            }
+
+            // CORE AUTOMATION ENGINE
+            injectorCode = `(async () => {
+                const list = ${JSON.stringify(cleanedNumbers)};
+                const text = "${msg.replace(/\n/g, '\\n').replace(/"/g, '\\"')}";
+                console.clear();
+                console.log("%c INDUSTRIAL AUTO-SEND ", "background: #38bdf8; color: #000; font-weight: bold; font-size: 18px; padding: 5px;");
+                
+                for (let i = 0; i < list.length; i++) {
+                    const a = document.createElement('a');
+                    a.href = "https://web.whatsapp.com/send?phone=" + list[i] + "&text=" + encodeURIComponent(text);
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    
+                    await new Promise(res => {
+                        let tick = 0;
+                        const watch = setInterval(() => {
+                            tick++;
+                            const btn = document.querySelector('span[data-icon="send"]') || 
+                                        document.querySelector('button[aria-label="Send"]');
+                            if (btn) {
+                                btn.click();
+                                clearInterval(watch);
+                                setTimeout(res, 4000); 
+                            }
+                            if (tick > 50) { clearInterval(watch); res(); }
+                        }, 500);
+                    });
+                }
+                alert("BATCH COMPLETE.");
+            })();`;
+
+            log.innerHTML += `<br>> SUCCESS: ${cleanedNumbers.length}_RECORDS_COMPILED`;
+            document.getElementById('instructionPanel').style.display = 'block';
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function copyAction() {
+        navigator.clipboard.writeText(injectorCode).then(() => {
+            alert("PAYLOAD SECURED TO CLIPBOARD.");
+            window.open("https://web.whatsapp.com", "_blank");
+        });
+    }
+</script>
+</body>
+</html>
